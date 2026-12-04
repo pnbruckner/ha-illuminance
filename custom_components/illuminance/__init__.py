@@ -44,8 +44,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     # An Illuminance service was created in previous versions. Remove it if it exists,
     # since it is no longer useful and it is not created anymore.
     dev_reg = dr.async_get(hass)
-    if device := dev_reg.async_get_device({(DOMAIN, DOMAIN)}):
-        dev_reg.async_remove_device(device.id)
+    identifier = (DOMAIN, DOMAIN)
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if device := dev_reg.async_get_device_by_identifier(identifier, entry.entry_id):
+            dev_reg.async_remove_device(device.id)
 
     async def async_get_observer(event: Event | None = None) -> None:
         """Get an astral observer for the current Home Assistant configuration."""
