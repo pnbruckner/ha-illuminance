@@ -2,21 +2,20 @@
 
 A Sensor platform that estimates outdoor illuminance from current weather conditions.
 """
-from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import Enum, IntEnum, auto
-from functools import cached_property  # pylint: disable=hass-deprecated-import
 import logging
 from math import asin, cos, exp, radians, sin
 import re
-from typing import cast
+from typing import cast, override
 
 from astral import Observer
 import astral.sun
+from propcache.api import cached_property
 import voluptuous as vol
 
 from homeassistant.components.sensor import (
@@ -260,6 +259,7 @@ class IlluminanceSensor(SensorEntity):
         return cast(float, self.entity_description.fallback)
 
     @callback
+    @override
     def add_to_platform_start(
         self,
         hass: HomeAssistant,

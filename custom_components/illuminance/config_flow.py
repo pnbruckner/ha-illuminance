@@ -1,9 +1,8 @@
 """Config flow for Illuminance integration."""
-from __future__ import annotations
 
 from abc import abstractmethod
 from datetime import timedelta
-from typing import Any, cast
+from typing import Any, cast, override
 
 import voluptuous as vol
 
@@ -120,6 +119,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
+    @override
     def async_get_options_flow(config_entry: ConfigEntry) -> IlluminanceOptionsFlow:
         """Get the options flow for this handler."""
         flow = IlluminanceOptionsFlow(config_entry)
@@ -128,6 +128,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
 
     @classmethod
     @callback
+    @override
     def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
         """Return options flow support for this handler."""
         if config_entry.source == SOURCE_IMPORT:
@@ -135,6 +136,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
         return True
 
     @property
+    @override
     def options(self) -> dict[str, Any]:
         """Return mutable copy of options."""
         return self._options
@@ -157,6 +159,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
 
         return self.async_create_entry(title=title, data={}, options=data)
 
+    @override
     async def async_step_user(
         self, _: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -176,6 +179,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
             step_id="name", data_schema=vol.Schema(schema), last_step=False
         )
 
+    @override
     async def async_step_done(
         self, _: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -186,6 +190,7 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
 class IlluminanceOptionsFlow(OptionsFlowWithConfigEntry, IlluminanceFlow):
     """Sun2 integration options flow."""
 
+    @override
     async def async_step_done(
         self, _: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
