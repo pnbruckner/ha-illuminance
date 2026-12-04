@@ -18,11 +18,11 @@ from homeassistant.core import Event, HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.reload import async_integration_yaml_config
 from homeassistant.helpers.service import async_register_admin_service
-from homeassistant.helpers.sun import get_astral_location
+from homeassistant.helpers.sun import get_astral_observer
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
-from .sensor import ILLUMINANCE_SCHEMA, LOC_ELEV
+from .sensor import ILLUMINANCE_SCHEMA, OBSERVER
 
 _ILLUMINANCE_SCHEMA = vol.Schema(
     ILLUMINANCE_SCHEMA
@@ -47,23 +47,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     if device := dev_reg.async_get_device({(DOMAIN, DOMAIN)}):
         dev_reg.async_remove_device(device.id)
 
-    async def async_get_loc_elev(event: Event | None = None) -> None:
-        """Get HA Location object & elevation."""
+    async def async_get_observer(event: Event | None = None) -> None:
+        """Get an astral observer for the current Home Assistant configuration."""
         if event is not None and not event.data:
             return
 
-        def get_loc_elev() -> None:
-            """Get HA Location object & elevation.
-
-            Then get Location's tzinfo to force pytz, which it calls indirectly, to do
-            its file I/O that it does when it sees a new time zone. This needs to be
-            done in an executor.
-            """
-            loc, elv = get_astral_location(hass)
-            loc.tzinfo  # noqa: B018
-            hass.data[LOC_ELEV] = loc, elv
-
-        await hass.async_add_executor_job(get_loc_elev)
+        hass.data[OBSERVER] = get_astral_observer(hass)
 
     async def process_config(
         config: ConfigType | None, run_immediately: bool = True
@@ -100,10 +89,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         """Reload configuration."""
         await process_config(await async_integration_yaml_config(hass, DOMAIN))
 
-    await async_get_loc_elev()
+    await async_get_observer()
     await process_config(config, run_immediately=False)
     async_register_admin_service(hass, DOMAIN, SERVICE_RELOAD, reload_config)
-    hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, async_get_loc_elev)
+    hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, async_get_observer)
 
     return True
 

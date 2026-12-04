@@ -13,10 +13,10 @@ from functools import cached_property  # pylint: disable=hass-deprecated-import
 import logging
 from math import asin, cos, exp, radians, sin
 import re
-from typing import Any, cast
+from typing import cast
 
-from astral import Elevation
-from astral.location import Location
+from astral import Observer
+import astral.sun
 import voluptuous as vol
 
 from homeassistant.components.sensor import (
@@ -118,7 +118,7 @@ ECOBEE_MAPPING = (
 
 ADDITIONAL_MAPPINGS = ((AW_PATTERN, AW_MAPPING), (ECOBEE_PATTERN, ECOBEE_MAPPING))
 
-LOC_ELEV: HassKey[tuple[Location, Elevation]] = HassKey(DOMAIN)
+OBSERVER: HassKey[Observer] = HassKey(DOMAIN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -440,7 +440,7 @@ class IlluminanceSensor(SensorEntity):
     def _calculate_illuminance(self, now: datetime) -> Num:
         """Calculate sunny illuminance."""
         if self.mode is not Mode.simple:
-            return _illumiance(cast(Num, self._astral_event("solar_elevation", now)))
+            return _illumiance(astral.sun.elevation(self.hass.data[OBSERVER], now))
 
         sun_factor = self._sun_factor(now)
 
@@ -454,13 +454,6 @@ class IlluminanceSensor(SensorEntity):
 
         return 10000 * sun_factor
 
-    def _astral_event(self, event: str, date_or_dt: date | datetime) -> Any:
-        """Get astral event."""
-        loc, elev = self.hass.data[LOC_ELEV]
-        if event == "solar_elevation":
-            return getattr(loc, event)(date_or_dt, observer_elevation=elev)
-        return getattr(loc, event)(date_or_dt, local=False, observer_elevation=elev)
-
     def _sun_factor(self, now: datetime) -> Num:
         """Calculate sun factor."""
         now_date = dt_util.as_local(now).date()
@@ -468,8 +461,9 @@ class IlluminanceSensor(SensorEntity):
         if self._sun_data and self._sun_data[0] == now_date:
             (sunrise_begin, sunrise_end, sunset_begin, sunset_end) = self._sun_data[1]
         else:
-            sunrise = cast(datetime, self._astral_event("sunrise", now_date))
-            sunset = cast(datetime, self._astral_event("sunset", now_date))
+            observer = self.hass.data[OBSERVER]
+            sunrise = astral.sun.sunrise(observer, now_date)
+            sunset = astral.sun.sunset(observer, now_date)
             sunrise_begin = sunrise - _20_MIN
             sunrise_end = sunrise + _40_MIN
             sunset_begin = sunset - _40_MIN
