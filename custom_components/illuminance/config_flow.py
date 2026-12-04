@@ -147,10 +147,13 @@ class IlluminanceConfigFlow(ConfigFlow, IlluminanceFlow, domain=DOMAIN):
             cast(timedelta, data[CONF_SCAN_INTERVAL]).total_seconds() / 60
         )
         if existing_entry := await self.async_set_unique_id(data.pop(CONF_UNIQUE_ID)):
-            self.hass.config_entries.async_update_entry(
-                existing_entry, title=title, options=data
+            return self.async_update_reload_and_abort(
+                existing_entry,
+                title=title,
+                options=data,
+                reason="already_configured",
+                reload_even_if_entry_is_unchanged=False,
             )
-            return self.async_abort(reason="already_configured")
 
         return self.async_create_entry(title=title, data={}, options=data)
 
