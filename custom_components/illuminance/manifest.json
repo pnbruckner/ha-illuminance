@@ -4,9 +4,9 @@
   "codeowners": ["@pnbruckner"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/pnbruckner/ha-illuminance/blob/5.8.1/README.md",
+  "documentation": "https://github.com/pnbruckner/ha-illuminance/blob/5.9.0/README.md",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/pnbruckner/ha-illuminance/issues",
   "requirements": [],
-  "version": "5.8.1"
+  "version": "5.9.0"
 }
