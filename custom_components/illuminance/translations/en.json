@@ -25,6 +25,12 @@
             "name": "Illuminance"
         }
     },
+    "issues": {
+        "obsolete": {
+            "description": "This integration is no longer being maintained. Please remove it and use the Marketplace integration via the link below instead:",
+            "title": "Obsolete"
+        }
+    },
     "options": {
         "step": {
             "options": {

@@ -15,6 +15,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.reload import async_integration_yaml_config
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.sun import get_astral_observer
@@ -40,6 +41,21 @@ PLATFORMS = [Platform.SENSOR]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up composite integration."""
+    # Warn users that this integration is no longer being maintained and suggest they
+    # use solar_illuminance by sibartlett instead.
+    async_create_issue(
+        hass,
+        DOMAIN,
+        "obsolete",
+        is_fixable=False,
+        severity=IssueSeverity.WARNING,
+        translation_key="obsolete",
+        learn_more_url=(
+            "https://my.home-assistant.io/redirect/hacs_repository/"
+            "?owner=sibartlett&repository=ha-solar-illuminance&category=integration"
+        ),
+    )
+
     # An Illuminance service was created in previous versions. Remove it if it exists,
     # since it is no longer useful and it is not created anymore.
     dev_reg = dr.async_get(hass)
